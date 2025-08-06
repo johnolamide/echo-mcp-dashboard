@@ -16,6 +16,17 @@ def show_chat_page():
     current_user = get_current_user()
     current_user_id = current_user.get("id") if current_user else None
     
+    # Check if we should show a direct message conversation immediately
+    if "dm_user_id" in st.session_state and "dm_username" in st.session_state:
+        # Show a notification that chat has been initiated
+        if "chat_tab_switch" in st.session_state:
+            st.success(f"👋 Started a new conversation with @{st.session_state.dm_username}!")
+            del st.session_state.chat_tab_switch
+        
+        # Show the DM conversation directly
+        show_dm_conversation(st.session_state.dm_user_id, st.session_state.dm_username, current_user_id)
+        return
+    
     # Chat interface tabs
     tab1, tab2, tab3 = st.tabs(["Chat Rooms", "Direct Messages", "Users"])
     
@@ -78,7 +89,7 @@ def show_room_chat(room: Dict[str, Any], current_user_id: int):
     st.markdown(f"### 🏠 {room_name}")
     
     # Back button
-    if st.button("← Back to Rooms"):
+    if st.button("← Back to Rooms", key=f"back_to_rooms_{room_id}"):
         st.session_state.current_room_id = None
         st.rerun()
     
@@ -98,7 +109,7 @@ def show_room_chat(room: Dict[str, Any], current_user_id: int):
     
     # Message input
     st.markdown("---")
-    with st.form("send_message_form", clear_on_submit=True):
+    with st.form(f"send_message_form_{room_id}", clear_on_submit=True):
         message_content = st.text_area("Type your message...", height=80)
         
         col1, col2 = st.columns([1, 4])
@@ -111,7 +122,7 @@ def show_room_chat(room: Dict[str, Any], current_user_id: int):
                 st.rerun()
     
     # Auto-refresh for new messages
-    if st.button("🔄 Refresh Messages"):
+    if st.button("🔄 Refresh Messages", key=f"refresh_room_{room_id}"):
         st.rerun()
 
 
@@ -174,7 +185,7 @@ def show_dm_conversation(user_id: int, username: str, current_user_id: int):
     st.markdown(f"### 💌 Chat with @{username}")
     
     # Back button
-    if st.button("← Back to Conversations"):
+    if st.button("← Back to Conversations", key=f"back_to_convs_{user_id}"):
         del st.session_state.dm_user_id
         del st.session_state.dm_username
         st.rerun()
@@ -195,7 +206,7 @@ def show_dm_conversation(user_id: int, username: str, current_user_id: int):
     
     # Message input
     st.markdown("---")
-    with st.form("send_dm_form", clear_on_submit=True):
+    with st.form(f"send_dm_form_{user_id}", clear_on_submit=True):
         message_content = st.text_area("Type your message...", height=80)
         
         col1, col2 = st.columns([1, 4])
@@ -208,7 +219,7 @@ def show_dm_conversation(user_id: int, username: str, current_user_id: int):
                 st.rerun()
     
     # Auto-refresh for new messages
-    if st.button("🔄 Refresh Messages"):
+    if st.button("🔄 Refresh Messages", key=f"refresh_dm_{user_id}"):
         st.rerun()
 
 

@@ -94,9 +94,11 @@ def render_user_card(user: Dict[str, Any], show_message_button: bool = False, cu
         
         with col3:
             if show_message_button and user_id:
-                if st.button("💬", key=f"msg_{user_id}", help="Send message"):
+                if st.button("💬", key=f"msg_{user_id}_{hash(username)}", help="Send message"):
+                    # Set up direct message session
                     st.session_state.dm_user_id = user_id
                     st.session_state.dm_username = username
+                    st.session_state.chat_tab_switch = "Direct Messages"
                     st.rerun()
 
 
