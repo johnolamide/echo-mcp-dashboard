@@ -49,9 +49,24 @@ def show_sidebar():
             st.markdown("---")
             
             # Navigation menu
+            current_query_page = st.query_params.get("page", "dashboard")
+            page_options = ["🏠 Dashboard", "💬 Chat", "🍕 Food", "🚗 Rides", "👤 Profile"]
+            
+            # Map query params to selectbox index
+            page_map = {
+                "dashboard": 0,
+                "chat": 1, 
+                "food": 2,
+                "rides": 3,
+                "profile": 4
+            }
+            
+            default_index = page_map.get(current_query_page, 0)
+            
             page = st.selectbox(
                 "Navigate to:",
-                ["🏠 Dashboard", "💬 Chat", "🍕 Food", "🚗 Rides", "👤 Profile"],
+                page_options,
+                index=default_index,
                 key="navigation"
             )
             
@@ -143,18 +158,18 @@ def show_dashboard():
     col1, col2, col3 = st.columns(3)
     
     with col1:
-        if st.button("💬 Open Chat", use_container_width=True):
-            st.session_state.navigation = "💬 Chat"
+        if st.button("💬 Open Chat", use_container_width=True, key="quick_chat"):
+            st.query_params["page"] = "chat"
             st.rerun()
     
     with col2:
-        if st.button("🍕 Order Food", use_container_width=True):
-            st.session_state.navigation = "🍕 Food"
+        if st.button("🍕 Order Food", use_container_width=True, key="quick_food"):
+            st.query_params["page"] = "food"
             st.rerun()
     
     with col3:
-        if st.button("🚗 Book Ride", use_container_width=True):
-            st.session_state.navigation = "🚗 Rides"
+        if st.button("🚗 Book Ride", use_container_width=True, key="quick_ride"):
+            st.query_params["page"] = "rides"
             st.rerun()
     
     # Recent activity placeholder

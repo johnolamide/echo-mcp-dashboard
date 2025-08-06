@@ -160,7 +160,8 @@ def show_direct_messages(current_user_id: int):
                 if unread_count > 0:
                     st.markdown(f"🔴 **{unread_count}**")
                 
-                if st.button("Open", key=f"open_dm_{conversation.get('user_id')}"):
+                conversation_id = conversation.get('user_id') or f"conv_{hash(str(conversation))}"
+                if st.button("Open", key=f"open_dm_{conversation_id}"):
                     st.session_state.dm_user_id = conversation.get("user_id")
                     st.session_state.dm_username = conversation.get("username")
                     st.rerun()
