@@ -22,12 +22,25 @@ echo -e "${YELLOW}🔄 Activating virtual environment...${NC}"
 source .venv/bin/activate
 
 # Check if dependencies are installed
-if [ ! -f ".venv/installed" ]; then
-    echo -e "${YELLOW}📦 Installing dependencies...${NC}"
-    pip install -r requirements.txt
+if [ ! -f ".venv/installed" ] && [ ! -f ".venv/uv_installed" ]; then
+    echo -e "${YELLOW}📦 Installing dependencies with uv...${NC}"
+    
+    # Try installing with uv in batches to handle network issues
+    echo -e "${YELLOW}Installing core packages...${NC}"
+    uv pip install requests pydantic python-dotenv websockets || exit 1
+    
+    echo -e "${YELLOW}Installing streamlit dependencies...${NC}"
+    UV_HTTP_TIMEOUT=600 uv pip install --no-cache numpy pandas plotly || exit 1
+    
+    echo -e "${YELLOW}Installing streamlit...${NC}"
+    UV_HTTP_TIMEOUT=600 uv pip install --no-deps streamlit || exit 1
+    
+    echo -e "${YELLOW}Installing remaining packages...${NC}"
+    UV_HTTP_TIMEOUT=300 uv pip install pydantic-settings || exit 1
+    
     if [ $? -eq 0 ]; then
-        touch .venv/installed
-        echo -e "${GREEN}✅ Dependencies installed successfully${NC}"
+        touch .venv/uv_installed
+        echo -e "${GREEN}✅ Dependencies installed successfully with uv${NC}"
     else
         echo -e "${RED}❌ Failed to install dependencies${NC}"
         exit 1
